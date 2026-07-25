@@ -4,16 +4,17 @@ Tests des policies Row-Level Security et des guards des RPCs sensibles. **C'est 
 
 ## Couverture
 
-| Fichier                            | Assertions | Couvre                                                                                                                                                                           |
-| ---------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01_invisible_tables.sql`          | 13         | REVOKE ALL : friendships, friendship_rejections, friend_arriving_dedup, rate_limit_buckets, signup_ip_attempts. RLS policy admin-only : audit_log                                |
-| `02_profiles_grants.sql`           | 12         | Column-level grants (id/pseudo/created_at visibles, role/banned_at/first_name/last_name invisibles). RPCs : get_my_profile, search_users, admin_list_users                       |
-| `03_piano_sessions_visibility.sql` | 10         | RLS visibility public/friends. RPCs SECURITY DEFINER : list_piano_presence, get_active_piano_counts. Trigger reject_visibility_update (set-once)                                 |
-| `04_piano_favorites.sql`           | 11         | RLS self-only. RPCs : toggle_piano_favorite (idempotent, advisory_lock, ban guard), get_my_favorites. **Bug v7 PR-A trouvé : `pu.updated_at` n'existe pas (last_update_at)**     |
-| `05_rpc_admin_guards.sql`          | 14         | Guards : set_user_role (superadmin + self block), set_user_banned (admin + password), force_delete_piano (admin + password), resolve_report, reply_to_request, delete_my_account |
-| `06_rpc_friend_workflow.sql`       | 16         | send/accept/reject/cancel/remove + cooldown 30j ghost-reject + get_friend_status                                                                                                 |
-| `07_rate_limits.sql`               | 12         | find_user_by_email (5/24h anti-énumération + ne révèle pas banned). check_signup_ip_allowed (service_role only, 5/24h)                                                           |
-| **Total**                          | **88**     |                                                                                                                                                                                  |
+| Fichier                            | Assertions | Couvre                                                                                                                                                                                                                             |
+| ---------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01_invisible_tables.sql`          | 13         | REVOKE ALL : friendships, friendship_rejections, friend_arriving_dedup, rate_limit_buckets, signup_ip_attempts. RLS policy admin-only : audit_log                                                                                  |
+| `02_profiles_grants.sql`           | 12         | Column-level grants (id/pseudo/created_at visibles, role/banned_at/first_name/last_name invisibles). RPCs : get_my_profile, search_users, admin_list_users                                                                         |
+| `03_piano_sessions_visibility.sql` | 10         | RLS visibility public/friends. RPCs SECURITY DEFINER : list_piano_presence, get_active_piano_counts. Trigger reject_visibility_update (set-once)                                                                                   |
+| `04_piano_favorites.sql`           | 11         | RLS self-only. RPCs : toggle_piano_favorite (idempotent, advisory_lock, ban guard), get_my_favorites. **Bug v7 PR-A trouvé : `pu.updated_at` n'existe pas (last_update_at)**                                                       |
+| `05_rpc_admin_guards.sql`          | 33         | Guards : set_user_role (superadmin + self block), set_user_banned (admin + password), force_delete_piano (admin + password), delete_my_piano (owner), resolve_report, reply_to_request, delete_my_account, admin_kpis (admin only) |
+| `06_rpc_friend_workflow.sql`       | 16         | send/accept/reject/cancel/remove + cooldown 30j ghost-reject + get_friend_status                                                                                                                                                   |
+| `07_rate_limits.sql`               | 12         | find_user_by_email (5/24h anti-énumération + ne révèle pas banned). check_signup_ip_allowed (service_role only, 5/24h)                                                                                                             |
+| `08_ping_health.sql`               | 3          | RPC ping_health() (keep-alive externe, v8 Phase 1.5)                                                                                                                                                                               |
+| **Total**                          | **110**    |                                                                                                                                                                                                                                    |
 
 ## Prérequis
 
