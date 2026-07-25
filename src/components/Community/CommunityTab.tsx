@@ -17,10 +17,9 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils'
 import { fromNow } from '@/lib/date'
+import { COMMUNITY_FUTURE_DAYS } from '@/lib/constants'
 
 type ViewMode = 'list' | 'calendar'
-
-const PEEK_DAYS = 14 // 14 jours glissants pour le calendrier
 
 /**
  * v7 — Contenu "Communauté" sans wrapper d'espacement.
@@ -107,15 +106,6 @@ export function CommunityContent() {
           {view === 'list' ? <ListView events={data} /> : <CalendarView events={data} />}
         </>
       )}
-    </div>
-  )
-}
-
-/** Conservé pour back-compat éventuelle (usage standalone). */
-export function CommunityTab() {
-  return (
-    <div className="p-4 pb-24">
-      <CommunityContent />
     </div>
   )
 }
@@ -223,7 +213,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
 function CalendarView({ events }: { events: CommunityEvent[] }) {
   const days = useMemo(() => {
     const start = dayjs().startOf('day').subtract(2, 'day')
-    return Array.from({ length: PEEK_DAYS }, (_, i) => start.add(i, 'day'))
+    return Array.from({ length: COMMUNITY_FUTURE_DAYS }, (_, i) => start.add(i, 'day'))
   }, [])
   const [selected, setSelected] = useState(dayjs().format('YYYY-MM-DD'))
 

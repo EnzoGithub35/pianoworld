@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
+import { logger } from '@/lib/logger'
 
 /**
  * Client Supabase unique de l'app. Le throw au chargement est volontaire : si
@@ -24,9 +25,9 @@ if (!rawUrl || !anonKey) {
 function normalizeSupabaseUrl(raw: string): string {
   let u = raw.trim().replace(/\/+$/, '')
   if (u.endsWith('/rest/v1')) {
-    console.warn(
-      '[supabase] VITE_SUPABASE_URL contient /rest/v1, je le retire. ' +
-        "Préfère l'URL nue type https://xxx.supabase.co"
+    logger.warn(
+      'supabase.init',
+      "VITE_SUPABASE_URL contient /rest/v1, je le retire. Préfère l'URL nue type https://xxx.supabase.co"
     )
     u = u.slice(0, -'/rest/v1'.length)
   }

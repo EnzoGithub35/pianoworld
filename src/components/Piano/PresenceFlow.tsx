@@ -18,11 +18,11 @@ import { SessionDialog } from './SessionDialog'
  *  1. Un seul bouton primaire "Signaler ma présence" (vs 2 boutons séparés
  *     dont la différence n'était pas évidente).
  *  2. Dialog avec 2 cards distinctes : Passé (visit) / Futur (session).
- *  3. Choix "Passé" → INSERT visite immédiat + toast (logique VisitButton).
+ *  3. Choix "Passé" → INSERT visite immédiat + toast.
  *  4. Choix "Futur" → ouvre SessionDialog avec le scheduler classique.
  *
- * Préserve les composants VisitButton + SessionButton + SessionDialog
- * existants (back-compat). Seul PianoActivity bascule sur ce flow unifié.
+ * Remplace les anciens boutons séparés VisitButton/SessionButton (supprimés,
+ * code mort depuis ce flow unifié) ; réutilise SessionDialog existant.
  */
 export function PresenceFlow({ pianoId }: { pianoId: string }) {
   const { user } = useAuth()
