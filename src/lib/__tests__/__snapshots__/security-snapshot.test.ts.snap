@@ -608,16 +608,34 @@ exports[`Security surface snapshot > Grants & Revokes 1`] = `
     "type": "grant",
   },
   {
+    "grantee": "public, anon",
+    "object": "is_admin()",
+    "privileges": "all",
+    "type": "revoke",
+  },
+  {
     "grantee": "authenticated",
     "object": "is_banned(uuid)",
     "privileges": "execute",
     "type": "grant",
   },
   {
+    "grantee": "public, anon",
+    "object": "is_banned(uuid)",
+    "privileges": "all",
+    "type": "revoke",
+  },
+  {
     "grantee": "authenticated",
     "object": "is_superadmin()",
     "privileges": "execute",
     "type": "grant",
+  },
+  {
+    "grantee": "public, anon",
+    "object": "is_superadmin()",
+    "privileges": "all",
+    "type": "revoke",
   },
   {
     "grantee": "public",
@@ -852,6 +870,12 @@ exports[`Security surface snapshot > Grants & Revokes 1`] = `
     "object": "within_rate_limit(text)",
     "privileges": "execute",
     "type": "grant",
+  },
+  {
+    "grantee": "public, anon",
+    "object": "within_rate_limit(text)",
+    "privileges": "all",
+    "type": "revoke",
   },
   {
     "grantee": "public",
