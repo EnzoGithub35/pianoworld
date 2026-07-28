@@ -62,12 +62,11 @@ end $$;
 
 -- 5. Piano fixture à Rennes (Place Sainte-Anne) — owner alice.
 insert into public.pianos (
-  id, lat, lng, type, quality, address, comment, photo_url, created_by, created_at
+  id, lat, lng, quality, address, comment, photo_url, created_by, created_at
 ) values (
   '33333333-3333-3333-3333-333333333333',
   48.1136, -1.6790,
-  'public',
-  'good',
+  'bon_etat',
   'Place Sainte-Anne, 35000 Rennes',
   'Piano fixture E2E — ne pas modifier hors test 03.',
   null,
