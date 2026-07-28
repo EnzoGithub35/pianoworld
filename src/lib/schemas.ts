@@ -9,12 +9,12 @@ import {
   PSEUDO_MAX_LENGTH,
   PSEUDO_MIN_LENGTH,
   PSEUDO_REGEX,
-  REPORT_REASON_MAX,
   REQUEST_MESSAGE_MAX,
   REQUEST_SUBJECT_MAX,
   SESSION_DURATION_MAX,
   SESSION_DURATION_MIN,
-  SESSION_FUTURE_DAYS_MAX
+  SESSION_FUTURE_DAYS_MAX,
+  SESSION_VISIBILITIES
 } from '@/lib/constants'
 import { PIANO_QUALITIES } from '@/types/database'
 
@@ -94,31 +94,6 @@ export const pianoFormSchema = z.object({
   quality: qualitySchema
 })
 export type PianoFormValues = z.infer<typeof pianoFormSchema>
-
-export const pianoUpdateFormSchema = z
-  .object({
-    still_there: z.boolean({ required_error: 'Indique si le piano est toujours là' }),
-    new_quality: qualitySchema.nullable(),
-    comment: z
-      .string()
-      .max(PIANO_COMMENT_MAX, `Commentaire : ${PIANO_COMMENT_MAX} caractères maximum`)
-      .optional()
-  })
-  .transform((v) => ({
-    still_there: v.still_there,
-    new_quality: v.new_quality,
-    comment: v.comment?.trim() || null
-  }))
-export type PianoUpdateFormValues = z.infer<typeof pianoUpdateFormSchema>
-
-export const reportFormSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, 'Précise une raison')
-    .max(REPORT_REASON_MAX, `Raison : ${REPORT_REASON_MAX} caractères maximum`)
-})
-export type ReportFormValues = z.infer<typeof reportFormSchema>
 
 /**
  * Session de présence ("j'y vais"). On valide en input un Date (instance native)
@@ -240,7 +215,12 @@ export const sessionFormSchema = z.object({
     .min(SESSION_DURATION_MIN, `Durée minimum ${SESSION_DURATION_MIN} min`)
     .max(SESSION_DURATION_MAX, `Durée maximum ${SESSION_DURATION_MAX} min`),
   /** v6 — qui voit cette session. Set-once côté DB (trigger BEFORE UPDATE). */
-  visibility: z.enum(['public', 'friends']).default('public')
+  visibility: z
+    .enum([...SESSION_VISIBILITIES] as [
+      (typeof SESSION_VISIBILITIES)[number],
+      ...Array<(typeof SESSION_VISIBILITIES)[number]>
+    ])
+    .default('public')
 })
 export type SessionFormValues = z.infer<typeof sessionFormSchema>
 

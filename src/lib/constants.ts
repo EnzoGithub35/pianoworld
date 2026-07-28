@@ -38,7 +38,6 @@ export const GEOCODE_MIN_QUERY_LENGTH = 3
 
 /** Recherche utilisateurs : seuil minimum de caractères pour requêter. */
 export const USER_SEARCH_MIN_CHARS = 2
-export const USER_SEARCH_MAX_RESULTS = 20
 
 /** Dashboard : nombre d'éléments dans le feed récent. */
 export const RECENT_FEED_LIMIT = 15
@@ -180,13 +179,6 @@ export const PRESENCE_STALE_MS = 30_000
 
 /** Visibilité d'une session piano. Mirror SQL CHECK piano_sessions.visibility. */
 export const SESSION_VISIBILITIES = ['public', 'friends'] as const
-export const SESSION_VISIBILITY_LABELS: Record<
-  (typeof SESSION_VISIBILITIES)[number],
-  string
-> = {
-  public: 'Tout le monde',
-  friends: 'Mes amis uniquement'
-}
 
 /** Onglet "Communauté" : combien de jours dans le passé / futur sont affichés. */
 export const COMMUNITY_PAST_DAYS = 7
@@ -206,9 +198,6 @@ export const CGU_VERSION = '2026-05-30'
 /** Longueur max des champs first_name/last_name opt-in (mirror SQL CHECK). */
 export const FIRST_NAME_MAX = 50
 export const LAST_NAME_MAX = 50
-
-/** Recherche piano : nombre de résultats max retournés par RPC search_pianos. */
-export const PIANO_SEARCH_MAX_RESULTS = 30
 
 /** Pagination liste favoris dans FavoritesTab (LIMIT côté SQL = 200). */
 export const FAVORITES_DISPLAY_LIMIT = 200
