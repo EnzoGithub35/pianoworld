@@ -271,6 +271,18 @@ as $$
   );
 $$;
 
+-- ⚠️ Sécu : ces 3 fonctions n'avaient jamais de `revoke all ... from public`
+-- avant leur grant, contrairement à toutes les autres fonctions sensibles du
+-- fichier. is_banned(uuid) est la plus grave : elle prend un uid ARBITRAIRE
+-- (pas seulement l'appelant) et expose banned_at via un bypass RLS — sans ce
+-- revoke, anon peut l'appeler directement et énumérer qui est banni, exactement
+-- le risque que le durcissement v5 (section 11.a) visait à fermer pour
+-- profiles.banned_at. Confirmé exploitable en prod avant ce fix
+-- (has_function_privilege('anon', 'public.is_banned(uuid)', 'execute') = true).
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.is_superadmin() from public, anon;
+revoke all on function public.is_banned(uuid) from public, anon;
+
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_superadmin() to authenticated;
 grant execute on function public.is_banned(uuid) to authenticated;
@@ -856,6 +868,10 @@ begin
   return v_count < v_max;
 end$$;
 
+-- Même lacune que is_admin/is_superadmin/is_banned ci-dessus (par cohérence,
+-- risque faible ici : ne lit que la ligne de l'appelant, retourne false si
+-- auth.uid() est null).
+revoke all on function public.within_rate_limit(text) from public, anon;
 grant execute on function public.within_rate_limit(text) to authenticated;
 
 -- Réinscrire les policies INSERT avec le check rate-limit en plus
