@@ -23,7 +23,7 @@ npm install --legacy-peer-deps
 
 Dans Supabase > **SQL Editor** > New query → colle [`supabase/schema.sql`](./supabase/schema.sql) → **Run**.
 
-Cela crée 19 tables, les policies RLS, triggers, le bucket Storage `piano-photos`, et plus de 35 fonctions/RPCs SECURITY DEFINER (auth, admin, amitiés v6, favoris v7, rate-limit signup IP v7 sécu). Voir [docs/RPCS.md](./docs/RPCS.md) pour le catalogue complet.
+Cela crée 19 tables, les policies RLS, triggers, le bucket Storage `piano-photos`, et 53 fonctions/RPCs SECURITY DEFINER (auth, admin, amitiés v6, favoris v7, rate-limit signup IP v7 sécu, auth resilience v8). Le catalogue complet vit dans `docs/RPCS.md` (documentation interne, non versionnée — voir la note en bas de fichier).
 
 ### 4. Activer la confirmation email (OBLIGATOIRE)
 
@@ -44,6 +44,7 @@ VITE_SUPABASE_URL=https://xxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGc...
 # Optionnel (laisse vide en dev)
 VITE_SENTRY_DSN=
+VITE_VAPID_PUBLIC_KEY=
 ```
 
 ### 6. Dev
@@ -52,7 +53,7 @@ VITE_SENTRY_DSN=
 npm run dev
 ```
 
-→ http://localhost:5173
+→ http://localhost:5173 — `/` est la landing publique (non protégée, depuis v8), la carte est protégée sur `/map`.
 
 ## Build
 
@@ -73,6 +74,7 @@ Bundle produit (gzippé) : **~270 Ko** total — splitté en ~10 chunks (`index 
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_SENTRY_DSN` (optionnel)
+   - `VITE_VAPID_PUBLIC_KEY` (optionnel, requis pour le Web Push opt-in)
 5. Deploy → URL `pianoworld-xxxx.vercel.app`
 
 ### Option B — CLI
@@ -111,7 +113,7 @@ npm run test:e2e          # headless
 npm run test:e2e:ui       # UI interactif debug
 ```
 
-Voir [docs/TESTING.md](./docs/TESTING.md) pour la stratégie complète (Vitest unit, pgTAP RLS, Playwright E2E) et [e2e/README.md](./e2e/README.md) pour le détail Playwright.
+La stratégie complète (Vitest unit, pgTAP RLS, Playwright E2E) vit dans `docs/TESTING.md` (documentation interne, non versionnée). Voir [e2e/README.md](./e2e/README.md) pour le détail Playwright.
 
 ## Icônes PWA (avant déploiement public)
 
@@ -144,8 +146,8 @@ Tu peux utiliser [realfavicongenerator.net](https://realfavicongenerator.net) ou
 | Mails               | Resend + Supabase Edge Function (free tier 3000/mois)         |
 | Web Push            | web-push + VAPID + Service Worker (opt-in)                    |
 | Erreurs prod        | Sentry (free tier 5k events/mois)                             |
-| Tests unit          | Vitest 2 + @testing-library/react                             |
-| Tests RLS SQL       | pgTAP 1.3.3 — 88 assertions (Sprint 9)                        |
+| Tests unit          | Vitest 2 + @testing-library/react — 118 tests / 10 fichiers   |
+| Tests RLS SQL       | pgTAP 1.3.3 — 110 assertions / 8 fichiers                     |
 | Tests E2E           | Playwright 1.61 + Supabase local Docker (Sprint 11)           |
 | Hébergement         | Vercel                                                        |
 
@@ -188,7 +190,7 @@ Tu peux utiliser [realfavicongenerator.net](https://realfavicongenerator.net) ou
 - **Favoris pianos** : FavoriteButton (Bookmark), FavoritesTab (Dashboard), notif `piano_favorite_update`
 - **NavBar 5e icône** Users → `/friends`
 
-**Sprints audit 6-11 — livrés**
+**Sprints audit 6-12 — livrés**
 
 - Sprint 6 UX heuristics (autocomplete, back-button, HelpTooltip)
 - Sprint 7 sécu (EXIF strip + signup IP rate-limit 5/24h)
@@ -196,6 +198,12 @@ Tu peux utiliser [realfavicongenerator.net](https://realfavicongenerator.net) ou
 - Sprint 9 tests pgTAP RLS (88 assertions / 7 fichiers + 2 bugs SQL fixés)
 - Sprint 10 hygiène (Leaflet CSS lazy + reconnexion toast)
 - Sprint 11 Playwright E2E (5 golden paths + Supabase local + nightly CI)
+- Sprint 12 CSP (retrait de `'unsafe-inline'` sur script-src/style-src)
+
+**v8 — landing publique + résilience auth**
+
+- **Phase 1** : landing publique sur `/` (hero, CTA, SEO) + carte protégée déplacée sur `/map`
+- **Phase 1.5** : retry/backoff sur les appels Supabase Auth (522 Cloudflare intermittents), RPC `ping_health()` + cron de keep-alive, durcissement des tests (pgTAP 110 assertions / 8 fichiers, Vitest 118 tests)
 
 ## Scripts disponibles
 
@@ -212,7 +220,7 @@ npm run lint:fix         # eslint . --fix
 npm run format           # prettier --write
 
 # Tests
-npm test                 # vitest run (80 tests, snapshot RLS bloquant)
+npm test                 # vitest run (118 tests, snapshot RLS bloquant)
 npm run test:watch       # vitest interactive
 npm run test:coverage    # rapport coverage v8 (seuil 65% sur src/lib/)
 
@@ -229,7 +237,7 @@ Pre-commit hook lance auto `lint-staged` (eslint --fix + prettier --write) + `ts
 ```powershell
 npm run typecheck   # tsc -b --noEmit
 npm run lint        # eslint . (0 errors)
-npm test            # vitest 80/80 + snapshot RLS aligné
+npm test            # vitest 118/118 + snapshot RLS aligné
 npm run build       # bundle sans warnings rouges
 npm run preview     # test du bundle prod en local
 ```
@@ -283,22 +291,22 @@ src/
   types/       database.ts (Database + enums + v6/v7 types)
 
 supabase/
-  schema.sql                # 3173 lignes, 16 sections (1-11 core, 12 bootstrap, 13 setup,
-                            #  14 v6 friendships, 15 v7 search/favoris, 16 v7 sécu signup IP)
+  schema.sql                # ~3200 lignes, 17 sections (1-11 core, 12 bootstrap, 13 setup,
+                            #  14 v6 friendships, 15 v7 search/favoris, 16 v7 sécu signup IP,
+                            #  17 v8 auth resilience)
   config.toml               # Sprint 11 — Supabase local Docker pour E2E
   functions/
     send-notification/      # Edge Function Deno (Resend + web-push) + 9 templates
     signup-protected/       # Sprint 7 sécu — rate-limit signup par IP
-  tests/                    # Sprint 9 — 7 fichiers pgTAP (88 assertions RLS)
+  tests/                    # 8 fichiers pgTAP (110 assertions RLS)
 
 e2e/                        # Sprint 11 — Playwright golden paths + fixtures
 scripts/
   run-pgtap.ps1             # runner pgTAP local
   setup-e2e-db.ps1          # 1-cmd boot Supabase local + apply schema + seed
-
-docs/                       # docs détaillées (ARCHITECTURE, SECURITY, RPCS,
-                            #  NOTIFICATIONS, CONVENTIONS, DEVELOPMENT, TESTING,
-                            #  FONCTIONNALITES, POST-DEPLOY)
 ```
 
-Pour le détail (conventions, gotchas, statut sprints, où trouver quoi), voir [CLAUDE.md](./CLAUDE.md).
+> **Note documentation** : `CLAUDE.md`, `BRANCHING.md` et `docs/` (ARCHITECTURE, SECURITY,
+> RPCS, NOTIFICATIONS, CONVENTIONS, DEVELOPMENT, TESTING, FONCTIONNALITES, POST-DEPLOY)
+> existent en local pour le développement mais ne sont **pas versionnés** (gitignorés) — ils
+> ne sont donc pas visibles sur GitHub. Ce README est le seul document de référence public.
